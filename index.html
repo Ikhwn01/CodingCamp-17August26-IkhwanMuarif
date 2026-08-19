@@ -1,122 +1,122 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Expense &amp; Budget Visualizer</title>
+  <title>Pencatat Pengeluaran &amp; Anggaran</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="light">
 
   <!-- Header -->
   <header>
-    <h1>Expense &amp; Budget Visualizer</h1>
-    <button id="theme-toggle" aria-label="Toggle dark/light mode">🌙 Dark Mode</button>
+    <h1>Pencatat Pengeluaran &amp; Anggaran</h1>
+    <button id="theme-toggle" aria-label="Ganti mode gelap/terang">🌙 Mode Gelap</button>
   </header>
 
   <main>
 
-    <!-- Balance Card -->
+    <!-- Kartu Saldo -->
     <section class="card balance-card">
-      <p class="balance-label">TOTAL BALANCE</p>
-      <p class="balance-amount" id="balance">$0.00</p>
+      <p class="balance-label">TOTAL SALDO</p>
+      <p class="balance-amount" id="balance">Rp0</p>
     </section>
 
-    <!-- Spending Limit Alert -->
+    <!-- Peringatan Batas Pengeluaran -->
     <div id="limit-alert" class="limit-alert hidden">
-      ⚠️ Warning: You have exceeded your spending limit!
+      ⚠️ Peringatan: Anda telah melebihi batas pengeluaran!
     </div>
 
-    <!-- Add Transaction -->
+    <!-- Tambah Transaksi -->
     <section class="card form-card">
-      <h2>Add Transaction</h2>
+      <h2>Tambah Transaksi</h2>
       <div class="form-group">
-        <label for="item-name">Item Name</label>
-        <input type="text" id="item-name" placeholder="e.g. Coffee" autocomplete="off" />
+        <label for="item-name">Nama Item</label>
+        <input type="text" id="item-name" placeholder="cth. Kopi" autocomplete="off" />
       </div>
       <div class="form-group">
-        <label for="amount">Amount</label>
-        <input type="number" id="amount" placeholder="e.g. 5.00" min="0.01" step="0.01" />
+        <label for="amount">Jumlah (Rp)</label>
+        <input type="number" id="amount" placeholder="cth. 15000" min="1" step="1" />
       </div>
       <div class="form-group">
-        <label for="category">Category</label>
+        <label for="category">Kategori</label>
         <select id="category">
-          <option value="Food">Food</option>
-          <option value="Transport">Transport</option>
-          <option value="Fun">Fun</option>
-          <option value="Health">Health</option>
-          <option value="Shopping">Shopping</option>
-          <option value="Bills">Bills</option>
-          <option value="Other">Other</option>
+          <option value="Makanan">Makanan</option>
+          <option value="Transportasi">Transportasi</option>
+          <option value="Hiburan">Hiburan</option>
+          <option value="Kesehatan">Kesehatan</option>
+          <option value="Belanja">Belanja</option>
+          <option value="Tagihan">Tagihan</option>
+          <option value="Lainnya">Lainnya</option>
         </select>
       </div>
-      <!-- Custom Category -->
+      <!-- Kategori Kustom -->
       <div class="form-group custom-cat-group hidden" id="custom-cat-group">
-        <label for="custom-category">Custom Category Name</label>
-        <input type="text" id="custom-category" placeholder="Enter category name" />
+        <label for="custom-category">Nama Kategori Baru</label>
+        <input type="text" id="custom-category" placeholder="Masukkan nama kategori" />
       </div>
       <div class="form-group">
-        <label for="date">Date</label>
+        <label for="date">Tanggal</label>
         <input type="date" id="date" />
       </div>
-      <!-- Spending Limit -->
+      <!-- Batas Pengeluaran -->
       <div class="form-group">
-        <label for="spend-limit">Spending Limit ($) <span class="hint">— leave blank for no limit</span></label>
-        <input type="number" id="spend-limit" placeholder="e.g. 100" min="0" step="0.01" />
+        <label for="spend-limit">Batas Pengeluaran (Rp) <span class="hint">— kosongkan jika tidak ada batas</span></label>
+        <input type="number" id="spend-limit" placeholder="cth. 500000" min="0" step="1" />
       </div>
-      <button id="add-btn" class="btn-primary">Add Transaction</button>
+      <button id="add-btn" class="btn-primary">Tambah Transaksi</button>
     </section>
 
-    <!-- Controls Row: Month Filter + Sort -->
+    <!-- Baris Kontrol: Filter Bulan + Urutkan -->
     <section class="controls-row card">
       <div class="control-group">
-        <label for="month-filter">Month</label>
+        <label for="month-filter">Bulan</label>
         <input type="month" id="month-filter" />
       </div>
       <div class="control-group">
-        <label for="sort-by">Sort By</label>
+        <label for="sort-by">Urutkan</label>
         <select id="sort-by">
-          <option value="date-desc">Date (Newest)</option>
-          <option value="date-asc">Date (Oldest)</option>
-          <option value="amount-desc">Amount (High→Low)</option>
-          <option value="amount-asc">Amount (Low→High)</option>
-          <option value="category">Category (A–Z)</option>
+          <option value="date-desc">Tanggal (Terbaru)</option>
+          <option value="date-asc">Tanggal (Terlama)</option>
+          <option value="amount-desc">Jumlah (Terbesar)</option>
+          <option value="amount-asc">Jumlah (Terkecil)</option>
+          <option value="category">Kategori (A–Z)</option>
         </select>
       </div>
       <div class="control-group">
-        <label for="filter-category">Filter Category</label>
+        <label for="filter-category">Filter Kategori</label>
         <select id="filter-category">
-          <option value="all">All</option>
+          <option value="all">Semua</option>
         </select>
       </div>
     </section>
 
-    <!-- Monthly Summary -->
+    <!-- Ringkasan Bulanan -->
     <section class="card monthly-summary" id="monthly-summary">
-      <h2>Monthly Summary</h2>
+      <h2>Ringkasan Bulanan</h2>
       <div class="summary-grid" id="summary-grid">
-        <!-- filled by JS -->
+        <!-- diisi oleh JS -->
       </div>
     </section>
 
-    <!-- Transactions + Chart -->
+    <!-- Transaksi + Diagram -->
     <section class="bottom-row">
 
-      <!-- Transaction List -->
+      <!-- Daftar Transaksi -->
       <div class="card transactions-card">
-        <h2>Transactions</h2>
+        <h2>Transaksi</h2>
         <ul id="transaction-list">
-          <!-- filled by JS -->
+          <!-- diisi oleh JS -->
         </ul>
-        <p id="empty-msg" class="empty-msg">No transactions yet. Add one above!</p>
+        <p id="empty-msg" class="empty-msg">Belum ada transaksi. Tambahkan di atas!</p>
       </div>
 
-      <!-- Pie Chart -->
+      <!-- Diagram Lingkaran -->
       <div class="card chart-card">
-        <h2>Spending by Category</h2>
-        <canvas id="pie-chart" width="260" height="260" aria-label="Spending by category pie chart" role="img"></canvas>
+        <h2>Pengeluaran per Kategori</h2>
+        <canvas id="pie-chart" width="260" height="260" aria-label="Diagram lingkaran pengeluaran per kategori" role="img"></canvas>
         <div id="chart-legend" class="chart-legend"></div>
-        <p id="chart-empty" class="empty-msg hidden">No data to display.</p>
+        <p id="chart-empty" class="empty-msg hidden">Tidak ada data untuk ditampilkan.</p>
       </div>
 
     </section>

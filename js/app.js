@@ -1,28 +1,28 @@
 /* ============================================================
-   Expense & Budget Visualizer — app.js
-   Vanilla JS · LocalStorage · No frameworks
+   Pencatat Pengeluaran & Anggaran — app.js
+   Vanilla JS · LocalStorage · Tanpa framework
    ============================================================ */
 
-/* ── Palette for pie chart (extended for custom categories) ── */
+/* ── Palet warna untuk diagram lingkaran ── */
 const PALETTE = [
   '#22c55e', '#3b82f6', '#f97316', '#a855f7',
   '#ec4899', '#14b8a6', '#eab308', '#ef4444',
   '#06b6d4', '#84cc16', '#f43f5e', '#8b5cf6',
 ];
 
-/* ── Default built-in categories ── */
-const DEFAULT_CATEGORIES = ['Food', 'Transport', 'Fun', 'Health', 'Shopping', 'Bills', 'Other'];
+/* ── Kategori bawaan ── */
+const DEFAULT_CATEGORIES = ['Makanan', 'Transportasi', 'Hiburan', 'Kesehatan', 'Belanja', 'Tagihan', 'Lainnya'];
 
 /* ============================================================
-   STATE
+   STATUS / STATE
    ============================================================ */
-let transactions = [];   // Array of transaction objects
-let customCategories = []; // User-defined categories
-let spendingLimit = 0;   // 0 = no limit
+let transactions = [];      // Array objek transaksi
+let customCategories = [];  // Kategori buatan pengguna
+let spendingLimit = 0;      // 0 = tidak ada batas
 let isDark = false;
 
 /* ============================================================
-   LOCALSTORAGE HELPERS
+   HELPER LOCALSTORAGE
    ============================================================ */
 function saveData() {
   localStorage.setItem('ebv_transactions', JSON.stringify(transactions));
@@ -44,7 +44,7 @@ function loadData() {
 }
 
 /* ============================================================
-   DOM REFERENCES
+   REFERENSI DOM
    ============================================================ */
 const balanceEl        = document.getElementById('balance');
 const limitAlertEl     = document.getElementById('limit-alert');
@@ -69,17 +69,17 @@ const themeToggle      = document.getElementById('theme-toggle');
 const bodyEl           = document.body;
 
 /* ============================================================
-   THEME TOGGLE  (Optional Challenge: Dark/Light Mode)
+   GANTI TEMA (Mode Gelap / Terang)
    ============================================================ */
 function applyTheme() {
   if (isDark) {
     bodyEl.classList.remove('light');
     bodyEl.classList.add('dark');
-    themeToggle.textContent = '☀️ Light Mode';
+    themeToggle.textContent = '☀️ Mode Terang';
   } else {
     bodyEl.classList.remove('dark');
     bodyEl.classList.add('light');
-    themeToggle.textContent = '🌙 Dark Mode';
+    themeToggle.textContent = '🌙 Mode Gelap';
   }
 }
 
@@ -87,11 +87,11 @@ themeToggle.addEventListener('click', () => {
   isDark = !isDark;
   applyTheme();
   saveData();
-  render(); // redraw everything with updated theme colours
+  render();
 });
 
 /* ============================================================
-   CATEGORY MANAGEMENT  (Optional Challenge: Custom Categories)
+   MANAJEMEN KATEGORI
    ============================================================ */
 function allCategories() {
   return [...DEFAULT_CATEGORIES, ...customCategories];
@@ -100,7 +100,7 @@ function allCategories() {
 function populateCategorySelects() {
   const cats = allCategories();
 
-  // Add Transaction form — rebuild options
+  // Form Tambah Transaksi — bangun ulang opsi
   categoryEl.innerHTML = '';
   cats.forEach(cat => {
     const opt = document.createElement('option');
@@ -108,14 +108,14 @@ function populateCategorySelects() {
     opt.textContent = cat;
     categoryEl.appendChild(opt);
   });
-  // Add special "Add new category…" option
+  // Opsi tambah kategori baru
   const newOpt = document.createElement('option');
   newOpt.value = '__new__';
-  newOpt.textContent = '➕ Add new category…';
+  newOpt.textContent = '➕ Tambah kategori baru…';
   categoryEl.appendChild(newOpt);
 
-  // Filter dropdown
-  filterCatEl.innerHTML = '<option value="all">All</option>';
+  // Dropdown filter
+  filterCatEl.innerHTML = '<option value="all">Semua</option>';
   cats.forEach(cat => {
     const opt = document.createElement('option');
     opt.value = cat;
@@ -134,7 +134,7 @@ categoryEl.addEventListener('change', () => {
 });
 
 /* ============================================================
-   SET TODAY'S DATE AS DEFAULT
+   SET TANGGAL HARI INI SEBAGAI DEFAULT
    ============================================================ */
 function setDefaultDate() {
   const today = new Date();
@@ -145,7 +145,14 @@ function setDefaultDate() {
 }
 
 /* ============================================================
-   ADD TRANSACTION
+   FORMAT RUPIAH
+   ============================================================ */
+function formatRupiah(amount) {
+  return 'Rp' + Math.round(amount).toLocaleString('id-ID');
+}
+
+/* ============================================================
+   TAMBAH TRANSAKSI
    ============================================================ */
 addBtn.addEventListener('click', () => {
   const name = itemNameEl.value.trim();
@@ -154,7 +161,7 @@ addBtn.addEventListener('click', () => {
   const date = dateEl.value;
   const limitInput = parseFloat(spendLimitEl.value);
 
-  // Handle custom category
+  // Tangani kategori kustom
   if (category === '__new__') {
     const newCat = customCatEl.value.trim();
     if (!newCat) {
@@ -172,12 +179,12 @@ addBtn.addEventListener('click', () => {
     customCatEl.value = '';
   }
 
-  // Validation
+  // Validasi
   if (!name) { shake(itemNameEl); itemNameEl.focus(); return; }
   if (isNaN(amount) || amount <= 0) { shake(amountEl); amountEl.focus(); return; }
   if (!date) { shake(dateEl); dateEl.focus(); return; }
 
-  // Update spending limit if provided
+  // Perbarui batas pengeluaran jika diisi
   if (!isNaN(limitInput) && limitInput > 0) {
     spendingLimit = limitInput;
   }
@@ -202,7 +209,7 @@ addBtn.addEventListener('click', () => {
   render();
 });
 
-/* Shake animation for invalid inputs */
+/* Animasi goyangan untuk input tidak valid */
 function shake(el) {
   el.style.transition = 'transform 0.08s ease';
   el.style.transform = 'translateX(-6px)';
@@ -211,7 +218,7 @@ function shake(el) {
 }
 
 /* ============================================================
-   DELETE TRANSACTION
+   HAPUS TRANSAKSI
    ============================================================ */
 function deleteTransaction(id) {
   transactions = transactions.filter(t => t.id !== id);
@@ -220,26 +227,26 @@ function deleteTransaction(id) {
 }
 
 /* ============================================================
-   FILTER & SORT  (Optional Challenge: Sort by amount / category)
+   FILTER & URUTKAN
    ============================================================ */
 function getFilteredSorted() {
-  const monthVal = monthFilterEl.value; // "YYYY-MM" or ""
+  const monthVal = monthFilterEl.value; // "YYYY-MM" atau ""
   const sortVal  = sortByEl.value;
   const catVal   = filterCatEl.value;
 
   let list = [...transactions];
 
-  // Filter by month
+  // Filter berdasarkan bulan
   if (monthVal) {
     list = list.filter(t => t.date && t.date.startsWith(monthVal));
   }
 
-  // Filter by category
+  // Filter berdasarkan kategori
   if (catVal !== 'all') {
     list = list.filter(t => t.category === catVal);
   }
 
-  // Sort
+  // Urutkan
   switch (sortVal) {
     case 'date-desc':
       list.sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -262,7 +269,7 @@ function getFilteredSorted() {
 }
 
 /* ============================================================
-   RENDER TRANSACTION LIST  (highlight over-limit items)
+   RENDER DAFTAR TRANSAKSI
    ============================================================ */
 function renderTransactions(list) {
   transactionList.innerHTML = '';
@@ -273,7 +280,7 @@ function renderTransactions(list) {
   }
   emptyMsg.classList.add('hidden');
 
-  // Running total to flag individual transactions that push over limit
+  // Total berjalan untuk menandai transaksi yang melewati batas
   let runningTotal = 0;
 
   list.forEach(tx => {
@@ -284,31 +291,31 @@ function renderTransactions(list) {
     li.className = 'transaction-item' + (isOver ? ' over-limit' : '');
 
     const formattedDate = tx.date
-      ? new Date(tx.date + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+      ? new Date(tx.date + 'T00:00:00').toLocaleDateString('id-ID', { month: 'long', day: 'numeric', year: 'numeric' })
       : '';
 
     li.innerHTML = `
       <div class="transaction-info">
         <div class="transaction-name">${escHtml(tx.name)}</div>
-        <div class="transaction-amount">$${tx.amount.toFixed(2)}</div>
+        <div class="transaction-amount">${formatRupiah(tx.amount)}</div>
         <div class="transaction-meta">
           <span class="badge">${escHtml(tx.category)}</span>
           <span class="transaction-date">${formattedDate}</span>
-          ${isOver ? '<span class="badge" style="background:#f59e0b;color:#fff;">Over Limit</span>' : ''}
+          ${isOver ? '<span class="badge" style="background:#f59e0b;color:#fff;">Melebihi Batas</span>' : ''}
         </div>
       </div>
-      <button class="btn-delete" data-id="${tx.id}" aria-label="Delete ${escHtml(tx.name)}">Delete</button>
+      <button class="btn-delete" data-id="${tx.id}" aria-label="Hapus ${escHtml(tx.name)}">Hapus</button>
     `;
     transactionList.appendChild(li);
   });
 
-  // Delegate delete clicks
+  // Delegasi klik hapus
   transactionList.querySelectorAll('.btn-delete').forEach(btn => {
     btn.addEventListener('click', () => deleteTransaction(Number(btn.dataset.id)));
   });
 }
 
-/* HTML escape helper */
+/* Helper escape HTML */
 function escHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -318,13 +325,13 @@ function escHtml(str) {
 }
 
 /* ============================================================
-   RENDER MONTHLY SUMMARY  (Optional Challenge: Monthly Summary)
+   RENDER RINGKASAN BULANAN
    ============================================================ */
 function renderMonthlySummary(list) {
-  // Group totals by month
+  // Kelompokkan total per bulan
   const monthMap = {};
   list.forEach(tx => {
-    const key = tx.date ? tx.date.slice(0, 7) : 'Unknown'; // "YYYY-MM"
+    const key = tx.date ? tx.date.slice(0, 7) : 'Tidak Diketahui'; // "YYYY-MM"
     monthMap[key] = (monthMap[key] || 0) + tx.amount;
   });
 
@@ -332,7 +339,7 @@ function renderMonthlySummary(list) {
   summaryGrid.innerHTML = '';
 
   if (keys.length === 0) {
-    summaryGrid.innerHTML = '<p class="empty-msg">No data for selected period.</p>';
+    summaryGrid.innerHTML = '<p class="empty-msg">Tidak ada data untuk periode ini.</p>';
     return;
   }
 
@@ -340,20 +347,21 @@ function renderMonthlySummary(list) {
     const total = monthMap[key];
     const isOver = spendingLimit > 0 && total > spendingLimit;
     const [yr, mo] = key.split('-');
-    const label = yr === 'Unknown' ? 'Unknown' : new Date(parseInt(yr), parseInt(mo) - 1).toLocaleString(undefined, { month: 'short', year: 'numeric' });
+    const label = yr === 'Tidak Diketahui' ? 'Tidak Diketahui'
+      : new Date(parseInt(yr), parseInt(mo) - 1).toLocaleString('id-ID', { month: 'long', year: 'numeric' });
 
     const div = document.createElement('div');
     div.className = 'summary-item' + (isOver ? ' over-limit' : '');
     div.innerHTML = `
       <div class="s-label">${label}</div>
-      <div class="s-value">$${total.toFixed(2)}</div>
+      <div class="s-value">${formatRupiah(total)}</div>
     `;
     summaryGrid.appendChild(div);
   });
 }
 
 /* ============================================================
-   PIE CHART — drawn with Canvas API (no external library)
+   DIAGRAM LINGKARAN — digambar dengan Canvas API
    ============================================================ */
 function drawPieChart(list) {
   const ctx = pieCanvas.getContext('2d');
@@ -365,7 +373,7 @@ function drawPieChart(list) {
   ctx.clearRect(0, 0, size, size);
   chartLegend.innerHTML = '';
 
-  // Aggregate by category
+  // Agregat per kategori
   const catTotals = {};
   list.forEach(tx => {
     catTotals[tx.category] = (catTotals[tx.category] || 0) + tx.amount;
@@ -383,7 +391,7 @@ function drawPieChart(list) {
   chartEmpty.classList.add('hidden');
   pieCanvas.classList.remove('hidden');
 
-  // Draw slices
+  // Gambar irisan
   let startAngle = -Math.PI / 2;
   entries.forEach(([cat, val], i) => {
     const slice = (val / grandTotal) * 2 * Math.PI;
@@ -396,14 +404,14 @@ function drawPieChart(list) {
     ctx.fillStyle = color;
     ctx.fill();
 
-    // Thin separator
+    // Garis pemisah tipis
     ctx.strokeStyle = isDark ? '#1a1d27' : '#ffffff';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     startAngle += slice;
 
-    // Legend entry
+    // Item legenda
     const item = document.createElement('div');
     item.className = 'legend-item';
     item.innerHTML = `
@@ -413,34 +421,34 @@ function drawPieChart(list) {
     chartLegend.appendChild(item);
   });
 
-  // Centre hole (donut effect)
+  // Lubang tengah (efek donut)
   ctx.beginPath();
   ctx.arc(cx, cy, radius * 0.46, 0, 2 * Math.PI);
   ctx.fillStyle = isDark ? '#1a1d27' : '#ffffff';
   ctx.fill();
 
-  // Centre label
+  // Label tengah
   ctx.fillStyle = isDark ? '#f0f2f8' : '#1a1a2e';
-  ctx.font = `bold ${Math.round(size * 0.07)}px Segoe UI, system-ui, sans-serif`;
+  ctx.font = `bold ${Math.round(size * 0.065)}px Segoe UI, system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(`$${grandTotal.toFixed(0)}`, cx, cy);
+  ctx.fillText(formatRupiah(grandTotal), cx, cy);
 }
 
 /* ============================================================
-   MASTER RENDER
+   RENDER UTAMA
    ============================================================ */
 function render() {
   const list = getFilteredSorted();
 
-  // Balance uses ALL transactions (not filtered), so spending limit is global
+  // Saldo menggunakan SEMUA transaksi (tidak difilter)
   const allTotal = transactions.reduce((s, t) => s + t.amount, 0);
-  balanceEl.textContent = `$${allTotal.toFixed(2)}`;
+  balanceEl.textContent = formatRupiah(allTotal);
 
-  // Limit alert — against all transactions
+  // Peringatan batas — berdasarkan semua transaksi
   if (spendingLimit > 0 && allTotal > spendingLimit) {
     limitAlertEl.classList.remove('hidden');
-    limitAlertEl.textContent = `⚠️ Warning: Total spending ($${allTotal.toFixed(2)}) exceeds your limit of $${spendingLimit.toFixed(2)}!`;
+    limitAlertEl.textContent = `⚠️ Peringatan: Total pengeluaran (${formatRupiah(allTotal)}) melebihi batas ${formatRupiah(spendingLimit)}!`;
   } else {
     limitAlertEl.classList.add('hidden');
   }
@@ -451,14 +459,14 @@ function render() {
 }
 
 /* ============================================================
-   EVENT LISTENERS — controls
+   EVENT LISTENER — kontrol filter & urutan
    ============================================================ */
 monthFilterEl.addEventListener('change', render);
 sortByEl.addEventListener('change', render);
 filterCatEl.addEventListener('change', render);
 
 /* ============================================================
-   INIT
+   INISIALISASI
    ============================================================ */
 function init() {
   loadData();
@@ -466,12 +474,12 @@ function init() {
   populateCategorySelects();
   setDefaultDate();
 
-  // Pre-fill spending limit input if saved
+  // Isi input batas pengeluaran jika tersimpan
   if (spendingLimit > 0) {
     spendLimitEl.value = spendingLimit;
   }
 
-  // Default month filter to current month
+  // Default filter bulan ke bulan ini
   const now = new Date();
   const yyyy = now.getFullYear();
   const mm = String(now.getMonth() + 1).padStart(2, '0');
